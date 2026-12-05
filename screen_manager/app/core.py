@@ -840,6 +840,13 @@ def shape_of(screen):
             shape = {**shape, key: value}
     if reported:
         shape = {**shape, **reported}
+    # A screen that names a board this app does not know (a phone or a tablet that runs the firmware, docs/PICTURES.md
+    # "A screen on no board") takes the smallest screen's numbers where it reported none, never that board's entry: its
+    # name and size, its extras, its orientations and what it can draw are the CYD's and not this screen's. A screen
+    # that says nothing at all is still taken for the smallest screen there is, entry and all.
+    named = board_of(screen)
+    if named not in SHAPES and named != 'unknown':
+        shape = {**{key: value for key, value in shape.items() if key != 'catalog'}, 'board': named}
     return shape
 
 def grid_of(screen):

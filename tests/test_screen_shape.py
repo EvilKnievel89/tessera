@@ -50,6 +50,17 @@ class Shape(unittest.TestCase):
         told = core.shape_of({'board': 'unknown', 'shape': {**reported, 'dpi': 133, 'look': 'standard'}})
         self.assertEqual((told['dpi'], told['look'], told['width']), (133, 'standard', 480))
 
+    def test_a_screen_on_a_board_this_app_does_not_know_is_no_cyd(self):
+        # A phone or a tablet that runs the firmware names a board of no boards.json (docs/PICTURES.md, "A screen on no
+        # board"): it gets the smallest screen's numbers where it said none, never that board's name, extras or
+        # orientations, which the editor would show as the CYD's. One that says nothing is still taken for the CYD.
+        reported = {'width': 1846, 'height': 1154, 'columns': 5, 'rows': 5, 'dpi': 217, 'look': 'standard'}
+        shape = core.shape_of({'board': 'android', 'shape': reported})
+        self.assertNotIn('catalog', shape)
+        self.assertEqual(shape['board'], 'android')
+        self.assertEqual({key: shape[key] for key in reported}, reported)
+        self.assertIn('catalog', core.shape_of({'board': 'unknown'}))
+
     def test_every_shape_holds_a_page_of_cells(self):
         for board, shape in core.SHAPES.items():
             for way in ('landscape', 'portrait'):

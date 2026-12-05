@@ -231,7 +231,9 @@ the firmware's host adapter as a screen) says it itself: the word `pictures` in 
 **Screen layout**, the way `tools/generate_board_shapes.py` works out a board's (`picture_question.reported_boxes`): the
 full view is the canvas, an alert's frame what `alert_layout.py` makes for a camera's 16:9 on it. A canvas and density
 like a board's give exactly that board's boxes (`tests/test_camera.py`). A screen with a board in boards.json keeps its
-board's boxes whatever it says. This word is the screen's, in its sensor; the `pictures` in the hello is the app's, and
+board's boxes whatever it says. Such a screen names a board of no boards.json in its Screen board sensor, and its
+shape takes no board's entry (`core.shape_of`): the editor shows it without a board's name, never as the smallest
+screen whose numbers fill in what it did not report. This word is the screen's, in its sensor; the `pictures` in the hello is the app's, and
 says that it reads questions (below).
 
 Such a host decodes what it takes whole itself: it names the formats in `picture_engine::host_formats` (an Android
