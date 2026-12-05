@@ -102,6 +102,20 @@ names, else `python3`. `tools/check.sh` and `web/wasm/land.py` hand their own Py
 sets it (`PYTHON=.venv-portal/bin/python npm run build`) when the plain `python3` lacks those modules, so that the
 bundle that goes into Git is the one CI builds.
 
+## Other hosts
+
+The same host adapter (`web/wasm/firmware_preview.cpp`) builds with other toolchains than Emscripten: an Android app
+runs it with the NDK as a screen of its own, an ESPHome device that Home Assistant and ESP Screens take for any other
+screen. What such a host gives the firmware that the editor's preview does not is set through three hooks, each empty
+or off in the preview, so the preview draws as it always did:
+
+- `runtime_tiles::host_screen_name`: the screen's name, which a board takes from ESPHome's App. The starting page
+  names it ("Pick tiles for ..."), and so do the logbook lines of its actions.
+- `settings_screen::pictures`: the screen draws pictures though ESP Screens knows no board of it. Its Screen features
+  say `pictures`, and ESP Screens works its picture sizes out from its canvas (docs/PICTURES.md, "A screen on no board").
+- `picture_engine::host_formats`: the formats it takes whole and decodes itself (`jpeg` on Android), named first in its
+  questions for pictures.
+
 ## Plugins
 
 A plugin's tile is drawn by the plugin's own C++ (docs/PLUGINS.md), which is not part of the shared firmware, so the

@@ -222,6 +222,22 @@ are part of the painted picture's key in `picture_service.py`, so a screen of in
   screen (`Capture::SENSING`, plugin API 0.20: a light level, motion), so a glance tells "seen" from "counted". It lies
   in the top bar's row, so it never lies over a live picture.
 
+## A screen on no board
+
+Whether a screen draws pictures is its board's fact: boards.json carries the camera sizes of every board that has the
+memory for them (`picture_question.BOXES`). A screen that runs on no board of ESP Screens (a phone or a tablet that runs
+the firmware's host adapter as a screen) says it itself: the word `pictures` in its **Screen features** sensor
+(`settings_screen::pictures`). Its boxes are then worked out from the canvas, the density and the look of its
+**Screen layout**, the way `tools/generate_board_shapes.py` works out a board's (`picture_question.reported_boxes`): the
+full view is the canvas, an alert's frame what `alert_layout.py` makes for a camera's 16:9 on it. A canvas and density
+like a board's give exactly that board's boxes (`tests/test_camera.py`). A screen with a board in boards.json keeps its
+board's boxes whatever it says. This word is the screen's, in its sensor; the `pictures` in the hello is the app's, and
+says that it reads questions (below).
+
+Such a host decodes what it takes whole itself: it names the formats in `picture_engine::host_formats` (an Android
+device names `jpeg` and decodes it with the system's decoder), and its questions name them first, as a P4's do. The
+editor's preview and tools/render name none and take BMP alone.
+
 ## Compatibility
 
 - **An older screen with a newer app.** The app reads every question older firmware asks (`picture_legacy.py`) and

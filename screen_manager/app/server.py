@@ -1498,7 +1498,7 @@ class Manager:
             view = doorbell.FEATURE in (getattr(sender, 'features', None) or ())
         else:
             view = has_module(screen, 'doorbell') and self.live_camera(screen)
-        return 'view' if view else 'picture' if board_of(screen) in picture_question.BOXES else 'plain'
+        return 'view' if view else 'picture' if picture_question.has_boxes(screen) else 'plain'
 
     def name_of(self, inbox):
         """The name this app gives the screen of `inbox` (its own label, else Home Assistant's), or the inbox."""
@@ -3133,10 +3133,10 @@ class Manager:
         grid = (given or self.grid_of(screen)).for_firmware(self.firmware_version(inbox, screen))
         layout = validate_layout(data, grid=grid)
         # A CYD has no memory for camera images, whatever its firmware; say so before asking for an update.
-        if any(t['entity'].split('.')[0] in CAMERA_DOMAINS for t in layout['tiles']) and board_of(screen) not in picture_question.BOXES:
+        if any(t['entity'].split('.')[0] in CAMERA_DOMAINS for t in layout['tiles']) and not picture_question.has_boxes(screen):
             raise ValueError(t('addon.errors.layout.camera_unsupported'))
         # A map is a picture too (app 0.4.33).
-        if any((t.get('options') or {}).get('display') == 'map' for t in layout['tiles']) and board_of(screen) not in picture_question.BOXES:
+        if any((t.get('options') or {}).get('display') == 'map' for t in layout['tiles']) and not picture_question.has_boxes(screen):
             raise ValueError(t('addon.errors.layout.map_unsupported'))
         needed = self.needs_firmware(inbox, layout, screen)
         if needed:
@@ -5351,9 +5351,10 @@ def create_app(manager, development=False):
             # A light's presets (docs/LIGHT_PRESETS.md): only a board with the module light_presets draws them.
             screen['light_presets'] = has_module(screen, 'light_presets')
             # Whether the board draws pictures (camera tiles, an alert's snapshot, an album cover): the boards with
-            # memory for them say so with their camera sizes (boards.json); the firmware that draws them is a
-            # separate question the editor asks by version, so an older screen still learns what an update brings.
-            screen['pictures'] = board_of(screen) in picture_question.BOXES
+            # memory for them say so with their camera sizes (boards.json), a screen on no board says so itself
+            # (picture_question.has_boxes); the firmware that draws them is a separate question the editor asks by
+            # version, so an older screen still learns what an update brings.
+            screen['pictures'] = picture_question.has_boxes(screen)
             screen['alert_action'] = alert_service(screen.get('node'))
             screen['dismiss_action'] = alert_service(screen.get('node'), 'dismiss_alert')
             screen['doorbell'] = manager.doorbell_kind(screen)

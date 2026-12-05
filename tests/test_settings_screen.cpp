@@ -415,6 +415,11 @@ int main() {
   dimmable = true;  can_standby = true;   assert(features() == "dimmable standby battery");
   dimmable = false; can_standby = false;  assert(features() == "battery");
   battery_status::level = nullptr;
+  // A screen on no board of ESP Screens that draws pictures says so (the Android app), and ESP Screens works its
+  // picture sizes out from its canvas.
+  pictures = true;
+  dimmable = true;  can_standby = true;   assert(features() == "dimmable standby pictures");
+  pictures = false;
   // A glass of ink has no light (docs/PAPER.md): it says so, and has no row for a brightness or a night. Standby
   // stays: it is the picture the glass keeps while it rests. So does the dark look: ink and paper traded.
   const bool lit_before = lit;

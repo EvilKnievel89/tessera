@@ -192,7 +192,8 @@ saying it cannot. An ability is one row on each side: a line in the `features` l
 `packages/core.yaml`, and a row in `FEATURES` in `screen_manager/app/core.py` naming the boards.json key it falls
 back to. A word the add-on does not know is skipped, so new firmware may report one an older add-on never heard of.
 A word that says what the firmware draws and not what the board has (`text_icons`, docs/ICONS.md "An icon in a text")
-has no row in boards.json and no fallback: a firmware that never said it does not do it.
+has no row in boards.json and no fallback: a firmware that never said it does not do it. So has `pictures`, which only a
+screen on no board says (docs/PICTURES.md, "A screen on no board"): a board's pictures are its camera sizes in boards.json.
 
 The board file carries its own `BOARD_ID` (the screen reports it; `tools/new_board.py` sets it). The Rotation select
 comes from the core, with the angles the glass allows. Its entry in `boards.yaml`, the catalog, says what the board is

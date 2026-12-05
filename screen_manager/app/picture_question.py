@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 import json
 import re
 
-from core import SHAPES, board_of, screen_firmware, shape_of
+from core import SHAPES, board_of, features_of, screen_firmware, shape_of
 
 # The largest picture any screen gets, whatever its glass (app 0.4.13, GitHub #68): at most this many pixels either way
 # and this many bytes once the screen has decoded it to RGB565. The firmware caps the pictures it sizes itself with the
@@ -235,17 +235,53 @@ NOT_MODIFIED_FIRMWARE = (0, 49, 0)
 FEATURE = 'pictures'
 
 
+# The word a screen on no board of boards.json says in its "Screen features" when it draws pictures (the Android app of
+# Tessera, settings_screen::pictures). Its boxes then come from the canvas it reports (reported_boxes).
+PICTURES_FEATURE = 'pictures'
+
+
+def says_pictures(screen):
+    """Whether a screen said itself that it draws pictures (PICTURES_FEATURE)."""
+    return PICTURES_FEATURE in (features_of(screen) or ())
+
+
+def reported_boxes(screen):
+    """The boxes of a screen on no board of boards.json that draws pictures, from the canvas, the density and the look
+    of its "Screen layout", worked out as tools/generate_board_shapes.py works them out for a board (camera_of): `full`
+    is the canvas, `thumb` the frame its alert card makes for a camera's 16:9 (alert_layout, the firmware's own rule),
+    left out on glass too low for one. None when the screen reported no canvas or density."""
+    import alert_layout
+    shape = (screen.get('shape') if isinstance(screen, dict) else None) or {}
+    width, height, dpi = shape.get('width'), shape.get('height'), shape.get('dpi')
+    if not width or not height or not dpi:
+        return None
+    look = shape.get('look') or 'standard'
+    title_line, line = alert_layout.lines(dpi, look)
+    card = alert_layout.layout(width, height, title_line, line, True, dpi, look)
+    found = {'full': (width, height)}
+    if card.image_w > 0 and card.image_h > 0:
+        found['thumb'] = (card.image_w, card.image_h)
+    return found
+
+
+def has_boxes(screen):
+    """Whether a screen draws pictures by what it is: its board has camera sizes in boards.json, or it said so itself
+    and reported its canvas (says_pictures). Its firmware is another question (draws_pictures)."""
+    return bool(screen) and (board_of(screen) in BOXES or (says_pictures(screen) and reported_boxes(screen) is not None))
+
+
 def draws_pictures(screen):
-    """Whether a screen's board draws pictures and its firmware asks for them."""
-    return bool(screen) and board_of(screen) in BOXES and (screen_firmware(screen) or (0, 0, 0)) >= MIN_FIRMWARE
+    """Whether a screen draws pictures (has_boxes) and its firmware asks for them."""
+    return has_boxes(screen) and (screen_firmware(screen) or (0, 0, 0)) >= MIN_FIRMWARE
 
 
 def boxes(screen):
-    """The pixel boxes for one screen's pictures (`full` the whole glass, `thumb` an alert's frame), or None when its
-    board draws none. A screen built standing up has the canvas of the other side (core.shape_of)."""
+    """The pixel boxes for one screen's pictures (`full` the whole glass, `thumb` an alert's frame), or None when it
+    draws none. A screen built standing up has the canvas of the other side (core.shape_of). A screen on no board of
+    boards.json that said it draws pictures has the boxes of the canvas it reports (reported_boxes)."""
     found = shape_of(screen).get('camera') if isinstance(screen, dict) else None
     if not found:
-        return BOXES.get(board_of(screen))
+        return BOXES.get(board_of(screen)) or (reported_boxes(screen) if says_pictures(screen) else None)
     return {view: tuple(box) for view, box in found.items()}
 
 

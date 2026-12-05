@@ -233,10 +233,18 @@ inline int blit(Client, const Block &) { return -1; }
 #if !(defined(PICTURE_ENGINE_P4) || defined(PICTURE_ENGINE_S3)) || !defined(SCREEN_PICTURES)
 constexpr Limits limits() { return {0, 0, 0, 0, false, 0, 0, 1, 0}; }
 constexpr bool JPEG = false;
+#ifdef ESP_SCREEN_HOST
+// A host that takes a format whole and decodes it itself names it here, and its questions name it first as a P4's do:
+// the Android app of Tessera decodes JPEG with Android's own decoder before it hands the firmware a BMP. The editor's
+// preview and tools/render name none and take BMP alone, as every host did.
+inline std::vector<std::string> host_formats;
+inline const std::vector<std::string> &whole_formats() { return host_formats; }
+#else
 inline const std::vector<std::string> &whole_formats() {
   static const std::vector<std::string> none;
   return none;
 }
+#endif
 inline bool start() { return false; }
 inline bool ready() { return false; }
 inline uint8_t *input(size_t, size_t *got) {

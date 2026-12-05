@@ -3100,12 +3100,18 @@ inline std::string elapsed_text(uint32_t ms) {
   snprintf(text, sizeof(text), "%u:%02u", (unsigned) (seconds / 60), (unsigned) (seconds % 60));
   return text;
 }
+#ifdef ESP_SCREEN_HOST
+// A host build has no ESPHome App to name the screen. The host that runs as a screen names it here (the Android app
+// of Tessera: the name it gives Home Assistant); the editor's preview names none, and its starting page and logbook
+// lines go without, as before.
+inline std::string host_screen_name;
+#endif
 inline std::string screen_name() {
 #ifndef ESP_SCREEN_HOST
   const auto &friendly = esphome::App.get_friendly_name();
   return (friendly.empty() ? esphome::App.get_name() : friendly).str();
 #else
-  return std::string();
+  return host_screen_name;
 #endif
 }
 inline BootView boot_view(uint32_t now) {

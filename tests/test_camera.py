@@ -288,6 +288,27 @@ class Rules(unittest.TestCase):
         for value in ('light.kitchen', 'camera', 'Camera.Max', None, 42, 'camera.' + 'x' * 120):
             self.assertFalse(supported(value), value)
 
+    def test_a_screen_on_no_board_says_it_draws_pictures(self):
+        # A screen ESP Screens knows no board of (the Android app of Tessera) says `pictures` in its Screen features
+        # (settings_screen::pictures) and gets the boxes of the canvas it reports, worked out as a board's are: a
+        # canvas and density like the Waveshare 10.1's give exactly that board's boxes.
+        shape = {'width': 1280, 'height': 800, 'columns': 5, 'rows': 5, 'dpi': 149, 'look': 'standard'}
+        android = {'board': 'android', 'firmware': '0.72.0', 'features': 'dimmable standby pictures', 'shape': shape}
+        self.assertTrue(pq.has_boxes(android) and pq.draws_pictures(android))
+        self.assertEqual(pq.boxes(android), pq.BOXES['waveshare101v3'])
+        self.assertEqual(pq.box(android, 'full'), pq.box({'board': 'waveshare101v3'}, 'full'))
+        # Its own canvas, standing up and larger than any board's.
+        tall = {**android, 'shape': {**shape, 'width': 1154, 'height': 1846, 'columns': 3, 'rows': 8, 'dpi': 217}}
+        self.assertEqual(pq.boxes(tall)['full'], (1154, 1846))
+        self.assertGreater(pq.boxes(tall)['thumb'][0], 0)
+        # Without the word, without a canvas or with too old a firmware it draws none; a board's own boxes win.
+        for screen in ({**android, 'features': 'dimmable standby'}, {**android, 'shape': None},
+                       {**android, 'shape': {k: v for k, v in shape.items() if k != 'dpi'}}):
+            self.assertFalse(pq.has_boxes(screen), screen)
+            self.assertIsNone(pq.boxes(screen), screen)
+        self.assertFalse(pq.draws_pictures({**android, 'firmware': '0.2.56'}))
+        self.assertEqual(pq.boxes({**android, 'board': 'guition'}), pq.BOXES['guition'])
+
     def test_the_alert_camera_field(self):
         self.assertEqual(alert_camera({'camera': 'camera.front_door'}), ('camera.front_door', True))
         self.assertEqual(alert_camera({'camera': ' image.doorbell '}), ('image.doorbell', True))

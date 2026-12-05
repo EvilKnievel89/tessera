@@ -83,6 +83,10 @@ inline bool lit = true;
 // know (FEATURES in screen_manager/app/core.py), so this list may grow without an older app minding.
 // Whether the glass prints greys now, bound by the profile to the kind of glass (glass_kind::greys).
 inline bool (*greys)() = nullptr;
+// A screen on no board of ESP Screens that draws pictures (the Android app of Tessera). A board says whether it draws
+// pictures through boards.json (its camera sizes); a screen without a board says it here, and ESP Screens works its
+// picture sizes out from the canvas it reports (picture_question.reported_boxes, docs/PICTURES.md).
+inline bool pictures = false;
 inline std::string features() {
   const struct { bool able; const char *word; } list[] = {
     {dimmable, "dimmable"},     // the backlight takes levels, not only lit or dark
@@ -95,6 +99,8 @@ inline std::string features() {
     {static_cast<bool>(battery_status::level), "battery"},
     // it draws an icon that stands in a text (firmware 0.70.0, text_icons.h): the app sends a known emoji as its icon
     {text_icons::bound, "text_icons"},
+    // it draws pictures though ESP Screens knows no board of it (a host that runs as a screen, above)
+    {pictures, "pictures"},
   };
   std::string words;
   for (const auto &item : list) {
