@@ -61,6 +61,23 @@ class Shape(unittest.TestCase):
         self.assertEqual({key: shape[key] for key in reported}, reported)
         self.assertIn('catalog', core.shape_of({'board': 'unknown'}))
 
+    def test_a_board_this_app_does_not_know_counts_when_the_screen_reports_its_shape(self):
+        # The Screen board sensor names a board of no boards.json. Read with the screen's own Screen layout it is that
+        # screen's board; without one it is ignored, so a screen cannot name a board that has no shape here.
+        def screen(sensors):
+            registry = [{'entity_id': 'text.d1_tiles', 'platform': 'esphome', 'original_name': 'Tile settings', 'device_id': 'd1'}]
+            states = {'text.d1_tiles': {'state': 'Synced'}}
+            for name, value in sensors.items():
+                entity = 'sensor.d1_' + name.split()[-1].lower()
+                registry.append({'entity_id': entity, 'platform': 'esphome', 'original_name': name, 'device_id': 'd1'})
+                states[entity] = {'state': value}
+            return core.discover_screens(registry, states, [{'id': 'd1', 'name': 'Hall'}], [])[0]
+        told = screen({'Screen board': 'android', 'Screen layout': '1846x1154 5x5 217dpi standard'})
+        self.assertEqual(core.board_of(told), 'android')
+        self.assertNotIn('catalog', core.shape_of(told))
+        self.assertEqual(core.board_of(screen({'Screen board': 'android'})), 'unknown')
+        self.assertEqual(core.board_of(screen({'Screen board': 'guition'})), 'guition')
+
     def test_every_shape_holds_a_page_of_cells(self):
         for board, shape in core.SHAPES.items():
             for way in ('landscape', 'portrait'):

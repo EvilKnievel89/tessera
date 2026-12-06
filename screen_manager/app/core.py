@@ -3142,12 +3142,14 @@ def discover_screens(registry, states, devices, areas):
                 if isinstance(value, str) and value not in ('unknown', 'unavailable') and re.fullmatch(pattern, value):
                     found[item.get('device_id')] = value
         return found
-    # The screen's own word about its board wins over the Guition-only sensor; anything this app has never
-    # heard of is ignored, so a screen cannot name a board that has no shape here.
-    boards.update({device: board for device, board in diagnostic(NAME_SCREEN_BOARD, r'[a-z0-9][a-z0-9-]{0,30}').items()
-                   if board in SHAPES})
-    nodes = diagnostic(NAME_DEVICE_NAME, r'[a-z0-9][a-z0-9-]{0,30}')
     shapes = diagnostic(NAME_SCREEN_LAYOUT, SHAPE_TEXT)
+    # The screen's own word about its board wins over the Guition-only sensor. A board this app has never heard of is
+    # ignored, so a screen cannot name a board that has no shape here, unless the screen reports its shape itself
+    # (its Screen layout): a phone or a tablet that runs the firmware names a board of no boards.json and is no CYD
+    # (shape_of, docs/PICTURES.md "A screen on no board").
+    boards.update({device: board for device, board in diagnostic(NAME_SCREEN_BOARD, r'[a-z0-9][a-z0-9-]{0,30}').items()
+                   if board in SHAPES or device in shapes})
+    nodes = diagnostic(NAME_DEVICE_NAME, r'[a-z0-9][a-z0-9-]{0,30}')
     # What the screen says its backlight can do (firmware 0.2.99): nothing here for older firmware, and nothing
     # while it is offline either, which is when the board's row in boards.json decides (features_of).
     features = diagnostic(NAME_SCREEN_FEATURES, FEATURES_TEXT)
